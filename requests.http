@@ -1,0 +1,86 @@
+# Extensão REST Client do VS Code. Execute de cima para baixo, com a API no ar.
+@url = http://localhost:8000
+
+### 1. Criar a conta do professor
+POST {{url}}/auth/cadastro
+Content-Type: application/json
+
+{"nome": "Carlos Mendes", "email": "carlos@escola.edu.br", "senha": "senha-bem-longa"}
+
+### 2. Entrar
+# @name login
+POST {{url}}/auth/login
+Content-Type: application/x-www-form-urlencoded
+
+username=carlos@escola.edu.br&password=senha-bem-longa
+
+###
+@token = {{login.response.body.access_token}}
+
+### 3. Criar a turma
+# @name turma
+POST {{url}}/turmas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"instituicao": "Instituto Federal do Piauí", "campus": "Teresina-Central", "disciplina": "Redação", "nome": "3ºA", "ano": 2026}
+
+### 4. Importar os alunos
+POST {{url}}/turmas/{{turma.response.body.id}}/alunos/importar
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=limite
+
+--limite
+Content-Disposition: form-data; name="arquivo"; filename="alunos.csv"
+Content-Type: text/csv
+
+< ./exemplos/alunos.csv
+--limite--
+
+### 5. Criar o lote
+# @name lote
+POST {{url}}/lotes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"turma_id": {{turma.response.body.id}}, "tipo_redacao": "enem", "tema": "Desafios para a valorização da herança africana no Brasil"}
+
+### 6. Enviar a redação
+# @name redacoes
+POST {{url}}/lotes/{{lote.response.body.id}}/redacoes
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=limite
+
+--limite
+Content-Disposition: form-data; name="arquivos"; filename="redacao_joao_silva.pdf"
+Content-Type: application/pdf
+
+< ./exemplos/redacao_joao_silva.pdf
+--limite--
+
+### 7. Iniciar a correção
+POST {{url}}/lotes/{{lote.response.body.id}}/processar
+Authorization: Bearer {{token}}
+
+### 8. Acompanhar
+GET {{url}}/lotes/{{lote.response.body.id}}/progresso
+Authorization: Bearer {{token}}
+
+### 9. Ver a correção
+# @name correcao
+GET {{url}}/redacoes/{{redacoes.response.body.$[0].id}}/correcao
+Authorization: Bearer {{token}}
+
+### 10. Revisar uma nota (cria a versão 2)
+PATCH {{url}}/correcoes/{{correcao.response.body.id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"criterios": [{"codigo": "C5", "nota": 200, "justificativa": "Proposta completa, com os cinco elementos."}]}
+
+### 11. Gerar o link do aluno
+POST {{url}}/redacoes/{{redacoes.response.body.$[0].id}}/compartilhar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"dias": 30}

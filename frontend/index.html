@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RedaIF — Painel do professor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+  <section id="auth-screen" class="auth-layout">
+    <div class="auth-brand">
+      <div class="brand-mark">R</div>
+      <div><strong>RedaIF</strong><span>Correção inteligente de redações</span></div>
+    </div>
+    <div class="auth-copy">
+      <span class="eyebrow">SUA SALA DE AULA, ORGANIZADA</span>
+      <h1>Mais tempo para ensinar.<br><em>Menos tempo corrigindo.</em></h1>
+      <p>Gerencie turmas, envie redações em lote e acompanhe as correções em um só lugar.</p>
+      <div class="auth-points"><span>✓ Gestão de turmas</span><span>✓ Correção por critérios</span><span>✓ Pareceres compartilháveis</span></div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs"><button class="auth-tab active" data-auth="login">Entrar</button><button class="auth-tab" data-auth="register">Criar conta</button></div>
+      <form id="login-form" class="auth-form">
+        <h2>Bem-vindo de volta</h2><p>Acesse seu espaço de professor.</p>
+        <label>E-mail<input name="email" type="email" placeholder="voce@exemplo.com" required></label>
+        <label>Senha<input name="senha" type="password" placeholder="Sua senha" required></label>
+        <button class="btn primary full" type="submit">Entrar no painel <span>→</span></button>
+      </form>
+      <form id="register-form" class="auth-form hidden">
+        <h2>Crie sua conta</h2><p>Cadastre-se para começar a organizar suas correções.</p>
+        <label>Nome completo<input name="nome" minlength="3" placeholder="Seu nome" required></label>
+        <label>E-mail<input name="email" type="email" placeholder="voce@exemplo.com" required></label>
+        <label>Senha<input name="senha" type="password" minlength="10" placeholder="Mínimo de 10 caracteres" required></label>
+        <button class="btn primary full" type="submit">Criar conta <span>→</span></button>
+      </form>
+      <small class="auth-note">Conexão com a API local RedaIF.</small>
+    </div>
+    <footer class="auth-footer">RedaIF · Ambiente de desenvolvimento</footer>
+  </section>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">R</div><div><strong>RedaIF</strong><small>PAINEL DO PROFESSOR</small></div></div>
+      <div class="side-label">MENU PRINCIPAL</div>
+      <nav>
+        <button class="nav-item active" data-page="dashboard"><span>⌂</span> Visão geral</button>
+        <button class="nav-item" data-page="classes"><span>▤</span> Minhas turmas</button>
+        <button class="nav-item" data-page="batches"><span>▧</span> Lotes e redações</button>
+      </nav>
+      <div class="sidebar-bottom"><div class="help-card"><b>Precisa de ajuda?</b><p>Consulte a documentação da API para conhecer todos os recursos.</p><a href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer">Abrir documentação ↗</a></div>
+        <button id="logout-btn" class="logout">↪ <span>Sair da conta</span></button>
+      </div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><div><span class="top-kicker">REDAIF / <span id="breadcrumb">VISÃO GERAL</span></span><h1 id="page-title">Visão geral</h1></div><div class="profile"><div class="avatar" id="avatar">P</div><div><b id="profile-name">Professor</b><small>Professor</small></div></div></header>
+      <section id="page-dashboard" class="page">
+        <div class="welcome-row"><div><h2>Olá, <span id="welcome-name">professor</span> 👋</h2><p>Acompanhe suas turmas e o andamento das correções.</p></div><button class="btn primary" data-go="batches">＋ Novo lote</button></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-icon purple">▤</div><span>Turmas cadastradas</span><strong id="stat-classes">—</strong><small>Suas turmas ativas</small></article>
+          <article class="stat-card"><div class="stat-icon blue">♙</div><span>Alunos cadastrados</span><strong id="stat-students">—</strong><small>Somatório das turmas</small></article>
+          <article class="stat-card"><div class="stat-icon orange">▧</div><span>Lotes criados</span><strong id="stat-batches">—</strong><small>Envios de redações</small></article>
+          <article class="stat-card"><div class="stat-icon green">✓</div><span>Redações concluídas</span><strong id="stat-done">—</strong><small>Correções finalizadas</small></article>
+        </div>
+        <div class="section-heading"><div><h3>Atividade recente</h3><p>Seus últimos lotes de redações.</p></div><button class="text-btn" data-go="batches">Ver todos →</button></div>
+        <div id="recent-batches" class="table-card"><div class="empty-state">Carregando seus dados...</div></div>
+      </section>
+
+      <section id="page-classes" class="page hidden">
+        <div class="welcome-row"><div><h2>Minhas turmas</h2><p>Organize suas classes e mantenha a lista de alunos atualizada.</p></div><button id="new-class-btn" class="btn primary">＋ Nova turma</button></div>
+        <div id="classes-list" class="class-grid"></div>
+      </section>
+
+      <section id="page-batches" class="page hidden">
+        <div class="welcome-row"><div><h2>Lotes e redações</h2><p>Crie lotes, envie arquivos e acompanhe o processamento.</p></div><button id="new-batch-btn" class="btn primary">＋ Criar lote</button></div>
+        <div id="batches-list" class="table-card"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="class-dialog" class="modal">
+    <form id="class-form" method="dialog">
+      <div class="modal-head"><div><span class="eyebrow">CADASTRO</span><h2>Nova turma</h2></div><button type="button" class="icon-btn" data-close="class-dialog">×</button></div>
+      <label>Instituição<input name="instituicao" required value="Instituto Federal do Piauí"></label>
+      <div class="form-grid"><label>Campus<input name="campus" required placeholder="Ex.: Teresina-Central"></label><label>Disciplina<input name="disciplina" required placeholder="Ex.: Redação"></label></div>
+      <div class="form-grid"><label>Nome da turma<input name="nome" required placeholder="Ex.: 3ºA"></label><label>Ano<input name="ano" type="number" min="2000" max="2100" value="2026" required></label></div>
+      <div class="modal-actions"><button type="button" class="btn secondary" data-close="class-dialog">Cancelar</button><button class="btn primary" type="submit">Salvar turma</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="students-dialog" class="modal wide-modal">
+    <div class="modal-head"><div><span class="eyebrow">TURMA</span><h2 id="students-title">Alunos</h2></div><button type="button" class="icon-btn" data-close="students-dialog">×</button></div>
+    <div class="student-tools"><form id="student-form" class="inline-form"><input name="nome" placeholder="Nome do aluno" required><input name="matricula" placeholder="Matrícula (opcional)"><button class="btn primary">Adicionar</button></form>
+    <form id="csv-form" class="inline-form"><input type="file" name="arquivo" accept=".csv" required><button class="btn secondary">Importar CSV</button></form></div>
+    <div id="students-list" class="table-card"></div>
+  </dialog>
+
+  <dialog id="batch-dialog" class="modal">
+    <form id="batch-form" method="dialog">
+      <div class="modal-head"><div><span class="eyebrow">NOVO PROCESSAMENTO</span><h2>Criar lote</h2></div><button type="button" class="icon-btn" data-close="batch-dialog">×</button></div>
+      <label>Turma<select name="turma_id" id="batch-class" required></select></label>
+      <label>Tipo de redação<select name="tipo_redacao" id="batch-type" required></select></label>
+      <label>Tema (quando aplicável)<input name="tema" placeholder="Informe o tema da redação"></label>
+      <div class="modal-actions"><button type="button" class="btn secondary" data-close="batch-dialog">Cancelar</button><button class="btn primary">Criar lote</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="upload-dialog" class="modal">
+    <form id="upload-form" method="dialog">
+      <div class="modal-head"><div><span class="eyebrow">ENVIO DE ARQUIVOS</span><h2>Adicionar redações</h2><p id="upload-subtitle" class="muted"></p></div><button type="button" class="icon-btn" data-close="upload-dialog">×</button></div>
+      <label class="dropzone"><span class="upload-symbol">↑</span><b>Escolha os arquivos das redações</b><small>PDF, DOCX, JPG ou PNG, conforme o tipo selecionado. Até 50 arquivos.</small><input type="file" name="arquivos" id="essay-files" multiple required></label>
+      <div id="selected-files" class="muted small"></div>
+      <div class="modal-actions"><button type="button" class="btn secondary" data-close="upload-dialog">Cancelar</button><button class="btn primary">Enviar arquivos</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" class="modal wide-modal">
+    <div class="modal-head"><div><span class="eyebrow">ACOMPANHAMENTO</span><h2 id="detail-title">Detalhes do lote</h2></div><button type="button" class="icon-btn" data-close="detail-dialog">×</button></div>
+    <div id="detail-content"></div>
+  </dialog>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

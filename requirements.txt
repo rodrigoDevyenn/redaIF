@@ -1,0 +1,24 @@
+# API
+fastapi[standard]>=0.115      # FastAPI + uvicorn + upload + validação de e-mail
+sqlalchemy>=2.0               # ORM
+alembic>=1.13                 # migrações
+pydantic-settings>=2.4        # Settings / .env
+psycopg[binary]>=3.2          # driver PostgreSQL (produção)
+
+# Segurança
+pyjwt>=2.9                    # token de login
+argon2-cffi>=23.1             # hash de senha
+
+# Leitura dos arquivos enviados
+pymupdf>=1.24                 # PDF
+python-docx>=1.1              # DOCX
+pillow>=10.4                  # imagens
+pytesseract>=0.3.13           # OCR local (precisa do programa Tesseract instalado)
+
+# Correção e parecer
+anthropic>=0.90               # correção com IA (Claude)
+reportlab>=4.2                # parecer em PDF
+
+# Testes
+pytest>=8.0
+httpx>=0.27
